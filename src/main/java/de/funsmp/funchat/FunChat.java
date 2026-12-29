@@ -43,7 +43,7 @@ public final class FunChat extends JavaPlugin implements Listener, TabExecutor {
     private final Map<UUID, String> lastText = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastTextAt = new ConcurrentHashMap<>();
     private final Set<UUID> socialSpy = ConcurrentHashMap.newKeySet();
-    private final AtomicLong slowModeUntil = new AtomicLong();
+    private final AtomicLong lastGlobalChat = new AtomicLong();
     private Connection database;
     private volatile boolean chatMuted;
 
@@ -125,7 +125,7 @@ public final class FunChat extends JavaPlugin implements Listener, TabExecutor {
     }
 
     private String message(String key) {
-        return getConfig().getString("prefix", "<white>Fun</white><aqua>Chat</aqua> <dark_gray>»</dark_gray> ")
+        return getMessages().getString("prefix", "<white>Fun</white><aqua>Chat</aqua> <dark_gray>»</dark_gray> ")
                 + getMessages().getString("messages." + key, "<red>Missing message: " + key + "</red>");
     }
 
@@ -167,12 +167,14 @@ public final class FunChat extends JavaPlugin implements Listener, TabExecutor {
         long now = System.currentTimeMillis();
         long cooldown = Math.max(0, getConfig().getLong("chat.cooldown-seconds", 1));
         long last = lastChat.getOrDefault(player.getUniqueId(), 0L);
-        long slow = Math.max(0, slowModeUntil.get() - now);
+        long slowSeconds = Math.max(0, getConfig().getLong("chat.slowmode-seconds", 0));
+        long slow = Math.max(0, slowSeconds * 1000 - (now - lastGlobalChat.get()));
         long wait = Math.max(cooldown * 1000 - (now - last), slow);
         if (!player.hasPermission("funchat.admin") && wait > 0) {
             event.setCancelled(true); send(player, "cooldown", "seconds", String.format(Locale.ROOT, "%.1f", wait / 1000.0)); return;
         }
         lastChat.put(player.getUniqueId(), now);
+        lastGlobalChat.set(now);
         int duplicateWindow = getConfig().getInt("chat.spam.duplicate-window-seconds", 5);
         if (!player.hasPermission("funchat.admin") && raw.equalsIgnoreCase(lastText.get(player.getUniqueId()))
                 && now - lastTextAt.getOrDefault(player.getUniqueId(), 0L) < duplicateWindow * 1000L) {
@@ -198,9 +200,11 @@ public final class FunChat extends JavaPlugin implements Listener, TabExecutor {
                 MM.deserialize(format, Placeholder.unparsed("player", source.getName()), Placeholder.component("message", body)));
         if (getConfig().getBoolean("chat.local.enabled", false)) {
             double radius = Math.max(1, getConfig().getDouble("chat.local.radius", 100));
-            event.viewers().removeIf(audience -> audience instanceof Player recipient
-                    && !recipient.getWorld().equals(player.getWorld())
-                    || audience instanceof Player recipient && recipient.getLocation().distanceSquared(player.getLocation()) > radius * radius);
+            event.viewers().removeIf(audience -> {
+                if (!(audience instanceof Player recipient)) return false;
+                return !recipient.getWorld().equals(player.getWorld())
+                        || recipient.getLocation().distanceSquared(player.getLocation()) > radius * radius;
+            });
         }
         Set<UUID> blockedFor = ignored.entrySet().stream().filter(entry -> entry.getValue().contains(player.getUniqueId()))
                 .map(Map.Entry::getKey).collect(Collectors.toSet());
@@ -281,7 +285,7 @@ public final class FunChat extends JavaPlugin implements Listener, TabExecutor {
                     try {
                         int seconds = Math.max(0, Math.min(3600, Integer.parseInt(args[1])));
                         getConfig().set("chat.slowmode-seconds", seconds);
-                        slowModeUntil.set(System.currentTimeMillis() + seconds * 1000L);
+                        saveConfig();
                         send(sender, "slowmode-set", "seconds", String.valueOf(seconds));
                     } catch (NumberFormatException exception) { send(sender, "usage-chat"); }
                 }
