@@ -1,0 +1,32 @@
+chat:
+  enabled: true
+  format: '<white>{player}</white><dark_gray> » </dark_gray><white>{message}</white>'
+  max-length: 256
+  cooldown-seconds: 1
+  local:
+    enabled: false
+    radius: 100
+  slowmode-seconds: 0
+  spam:
+    duplicate-window-seconds: 5
+    max-identical: 3
+    caps:
+      enabled: true
+      minimum-letters: 10
+      maximum-percent: 80
+  filters:
+    enabled: true
+    links: false
+    advertising: false
+    blocked-words: []
+    replacement: '***'
+    cancel-on-match: true
+private-messages:
+  enabled: true
+  socialspy: true
+  allow-self-message: false
+ignore:
+  prevent-private-messages: true
+sounds:
+  chat: ''
+  private-message: ''
