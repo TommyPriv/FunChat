@@ -8,7 +8,6 @@ commands:
   chat:
     description: Manage global chat
     usage: /chat <clear|mute|unmute|slowmode|reload>
-    permission: funchat.admin
   msg:
     description: Send a private message
     usage: /msg <player> <message>
