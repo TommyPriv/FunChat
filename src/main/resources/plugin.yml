@@ -1,0 +1,46 @@
+name: FunChat
+version: 1.0.0
+main: de.funsmp.funchat.FunChat
+api-version: '26.4'
+description: Configurable chat, private messages and ignore management for FunSMP.
+authors: [TommyPriv]
+commands:
+  chat:
+    description: Manage global chat
+    usage: /chat <clear|mute|unmute|slowmode|reload>
+    permission: funchat.admin
+  msg:
+    description: Send a private message
+    usage: /msg <player> <message>
+    aliases: [tell, w, whisper]
+    permission: funchat.private
+  reply:
+    description: Reply to the last private message
+    usage: /reply <message>
+    aliases: [r]
+    permission: funchat.private
+  ignore:
+    description: Ignore a player
+    usage: /ignore <player>
+    permission: funchat.ignore
+  unignore:
+    description: Stop ignoring a player
+    usage: /unignore <player>
+    permission: funchat.ignore
+  ignorelist:
+    description: Show ignored players
+    permission: funchat.ignore
+  socialspy:
+    description: Toggle private message monitoring
+    permission: funchat.socialspy
+permissions:
+  funchat.use: {default: true}
+  funchat.color: {default: op}
+  funchat.format: {default: op}
+  funchat.private: {default: true}
+  funchat.ignore: {default: true}
+  funchat.socialspy: {default: op}
+  funchat.admin: {default: op}
+  funchat.admin.clear: {default: op}
+  funchat.admin.mute: {default: op}
+  funchat.admin.reload: {default: op}
