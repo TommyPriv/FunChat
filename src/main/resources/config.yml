@@ -9,7 +9,6 @@ chat:
   slowmode-seconds: 0
   spam:
     duplicate-window-seconds: 5
-    max-identical: 3
     caps:
       enabled: true
       minimum-letters: 10
@@ -19,8 +18,6 @@ chat:
     links: false
     advertising: false
     blocked-words: []
-    replacement: '***'
-    cancel-on-match: true
 private-messages:
   enabled: true
   socialspy: true
